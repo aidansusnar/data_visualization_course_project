@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Horror Clock | N328 Final Project</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <h1>Horror <em>Clock</em></h1>
+      <p>When do horror movies come out?</p>
+    </header>
+
+    <fieldset class="filters" id="filters" disabled>
+      <legend class="visually-hidden">Filter releases</legend>
+      <div class="filter">
+        <label for="decade">Decade</label>
+        <select id="decade">
+          <option value="all">All Decades</option>
+        </select>
+      </div>
+      <div class="filter">
+        <label for="genre">Genre</label>
+        <select id="genre">
+          <option value="all">All Genres</option>
+          <option>Comedy</option>
+          <option>Thriller</option>
+          <option>Drama</option>
+        </select>
+      </div>
+      <label class="date-toggle">
+        <input type="checkbox" id="include-jan-1">
+        Include January 1
+      </label>
+    </fieldset>
+
+    <figure class="clock">
+      <svg id="horror-clock" viewBox="-272 -272 544 544" role="group"
+        aria-labelledby="clock-title clock-description">
+        <title id="clock-title">Monthly share of horror movie releases</title>
+        <desc id="clock-description">January is at the top and the months run clockwise. Bar length shows the percentage of releases in the current selection. Focus a month to hear its count and share.</desc>
+        <defs>
+          <linearGradient id="burgundy" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#702d40" />
+            <stop offset="100%" stop-color="#be596b" />
+          </linearGradient>
+        </defs>
+        <g class="tracks" aria-hidden="true"></g>
+        <g class="rings" aria-hidden="true"></g>
+        <g class="months"></g>
+        <g class="ring-labels" aria-hidden="true"></g>
+        <g class="clock-center" aria-hidden="true">
+          <circle r="82" />
+          <text class="center-label" y="-32">LOADING RELEASES</text>
+          <text class="center-value" y="13"></text>
+          <text class="center-detail" y="40"></text>
+        </g>
+      </svg>
+      <figcaption id="clock-help">Bar length shows the percentage of releases in the current selection. Hover, tap, or focus a month for details.</figcaption>
+    </figure>
+
+    <p class="coverage">January 1 is excluded by default because some entries may use it as a placeholder. The chart reflects releases recorded in the dataset, and coverage can vary by year. <a href="documentation.html">Project documentation</a></p>
+    <p id="chart-status" class="visually-hidden" role="status">Loading release data.</p>
+    <p id="chart-error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

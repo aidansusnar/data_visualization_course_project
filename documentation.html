@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horror Clock — Documentation</title>
+  <style>
+    body { margin: 0; background: #181619; color: #ece4df; font: 16px/1.65 Arial, sans-serif; }
+    main { max-width: 900px; margin: 0 auto; padding: 36px 22px 56px; }
+    a { color: #edba75; }
+    h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1.2; }
+    h1 { font-size: clamp(2.6rem, 7vw, 4.3rem); margin: 14px 0 4px; }
+    h1 em { color: #edba75; }
+    h2 { font-size: 1.85rem; margin: 0 0 15px; }
+    h3 { font-size: 1.08rem; margin: 24px 0 8px; color: #edba75; }
+    p { margin: 0 0 14px; }
+    .muted, figcaption { color: #c7b9bb; }
+    header { margin-bottom: 30px; }
+    section { border-top: 1px solid #493a41; padding: 26px 0 20px; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin: 16px 0 22px; }
+    figure { margin: 12px 0 22px; }
+    .pair figure { margin: 0; }
+    img { display: block; width: 100%; height: auto; border: 1px solid #493a41; box-sizing: border-box; border-radius: 4px; }
+    figcaption { font-size: .88rem; margin-top: 8px; line-height: 1.45; }
+    .sketch img { max-height: 590px; object-fit: contain; background: #272327; }
+    .video-placeholder { border: 1px dashed #79616a; padding: 22px; color: #c7b9bb; }
+    .video { width: 100%; aspect-ratio: 16/9; border: 0; }
+    @media (max-width: 650px) { .pair { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="index.html">&larr; Back to visualization</a>
+    <h1>Horror <em>Clock</em></h1>
+    <p class="muted">Project documentation &middot; N328 Data Visualization &middot; Aidan Susnar</p>
+  </header>
+
+  <section>
+    <h2>Introduction and dataset</h2>
+    <p>For my final project, I wanted to explore when horror movies are released. October seems like a natural time for horror movies because of Halloween, but I was interested in whether this pattern has always existed and whether it differs between genres.</p>
+    <p>I used <a href="https://www.kaggle.com/datasets/evangower/horror-movies">Horror Movies by Evan Gower on Kaggle</a>. The original CSV contains 32,540 movie records and 21 columns, with release dates from 1950 to 2022. The project CSV keeps all 32,540 records and seven original columns (<code>id</code>, <code>title</code>, <code>release_date</code>, <code>status</code>, <code>genre_names</code>, <code>original_language</code>, and <code>runtime</code>). The visualization directly uses <code>release_date</code>, <code>status</code>, and <code>genre_names</code>.</p>
+    <p>The main questions are whether October is the most common release month, whether its share has changed across decades, and whether the distribution differs among horror movies with different genre tags.</p>
+  </section>
+
+  <section>
+    <h2>Design process</h2>
+    <p>I considered three approaches to the same question: a traditional bar chart, a heatmap, and a radial bar chart. My rough draft sketches show the possible layouts, filters, and advantages and disadvantages of each design. The bar chart would be effective numerically and familiar to users because all bars would share a common baseline. However, I wanted to explore an alternative that would better reflect the subject.</p>
+    <p>The heatmap would allow users to compare months across multiple decades at once. I liked its potential for identifying historical patterns, but I was concerned that similar shades of color might make exact differences difficult to interpret.</p>
+    <div class="pair sketch">
+      <figure><a href="images/sketch-bar-heatmap.jpg"><img src="images/sketch-bar-heatmap.jpg" alt="Handwritten sketches of a traditional bar chart and a month-by-decade heatmap with pros and cons."></a><figcaption>Figure 1. Rough draft sketches of the bar chart and heatmap design ideas. Click to enlarge.</figcaption></figure>
+      <figure><a href="images/sketch-radial.jpg"><img src="images/sketch-radial.jpg" alt="Handwritten radial bar chart sketch showing months, concentric rings, filters, and design trade-offs."></a><figcaption>Figure 2. Rough draft sketch of the radial bar chart idea. Click to enlarge.</figcaption></figure>
+    </div>
+    <p>I chose the radial bar chart because the twelve months can be arranged clockwise, much like the twelve positions of a clock. December and January are also next to each other, which better represents the recurring nature of the calendar. I recognized that this design sacrifices some perceptual accuracy compared with a traditional bar chart, so the final design includes reference rings and numerical details.</p>
+    <p>During refinement, the center display was changed from showing the total number of releases to showing the month with the highest release share by default. The peak month was also given a gold highlight to make it easier to identify.</p>
+  </section>
+
+  <section>
+    <h2>Design rationale and interactivity</h2>
+    <p>Each month has a fixed position around the clock, beginning with January at the top. The length of each bar represents the percentage of releases belonging to that month within the selected decade and genre. I used percentages rather than raw counts because some decades contain many more records than others. The percentage is calculated by dividing the number of releases in a month by the total number of releases in the current selection and multiplying by 100. The radial scale remains consistent when filters change, with reference rings at 10%, 20%, 30%, and 40%. This allows the same bar length to represent the same percentage in every view.</p>
+    <p>The dark background and burgundy bars were chosen to fit the horror theme. Gold emphasizes the peak month by default, or the month being inspected. Color is used for emphasis rather than as the primary quantitative encoding. Because the height of a radial bar and its area both change, the reference rings and numerical values help users interpret the intended length encoding rather than estimating the area. The center displays the month name, exact count, and percentage rounded to one decimal place, reducing the need for labels around every bar.</p>
+    <p>Users can change the decade or genre and observe the bars transition while the month positions remain fixed. Hovering, tapping, or using keyboard focus reveals details about individual months. This follows the idea of providing an overview first, followed by filtering and details on demand.</p>
+    <p>The visualization uses D3 to load the seven-column project CSV. JavaScript derives the release month, year, decade, and whether the date falls on January 1. Only records with Released status and valid dates are included. JavaScript splits the genre text into individual tags and trims spaces for exact matches. The January 1 checkbox controls whether records dated January 1 are included. This leaves 28,569 records by default, compared with 32,405 when January 1 is included.</p>
+    <p>D3 binds the twelve monthly totals and percentages to SVG bars. A fixed radial scale maps each percentage to bar length, and the concentric reference rings act as the quantitative axis. When a filter changes, the monthly values are recalculated and the bars update through transitions. Hovering, tapping, or focusing on a month updates the center display with its count and percentage.</p>
+  </section>
+
+  <section>
+    <h2>Findings</h2>
+    <h3>1. October stands out overall</h3>
+    <p>With all decades and genres selected and January 1 excluded, October accounts for 16.7% of releases, or 4,770 out of 28,569 records. It is the leading release month under these settings. This supports the idea that October is an important month for horror releases in this dataset.</p>
+    <figure><a href="images/horror_clock_all.webp"><img src="images/horror_clock_all.webp" alt="All decades and genres, January 1 excluded: October is highlighted at 16.7 percent and 4,770 releases."></a><figcaption>Figure 3. Overall release distribution with January 1 excluded.</figcaption></figure>
+
+    <h3>2. October became more prominent over time</h3>
+    <p>After switching between decades, I noticed that October was less dominant in earlier periods. In the 1950s, it accounted for 8.3% of releases (25 movies), while in the 2010s it accounted for 19.0% (2,402 movies). Its share more than doubled between those two periods. My exploration also suggested that the October peak became more pronounced around the 2000s. The comparison uses percentages rather than counts because there are far more records in the 2010s than in the 1950s.</p>
+    <div class="pair">
+      <figure><a href="images/1950s_all_genres.webp"><img src="images/1950s_all_genres.webp" alt="1950s, all genres: October selected at 8.3 percent and 25 releases."></a><figcaption>Figure 4. October's share in the 1950s across all genres, with January 1 excluded. October is selected for inspection. July is the peak month.</figcaption></figure>
+      <figure><a href="images/2010s_all_genres.webp"><img src="images/2010s_all_genres.webp" alt="2010s, all genres: October at 19.0 percent and 2,402 releases."></a><figcaption>Figure 5. October's share in the 2010s across all genres, with January 1 excluded.</figcaption></figure>
+    </div>
+
+    <h3>3. Seasonal patterns differ by genre</h3>
+    <p>Using the genre filter, I noticed that October was more prominent for horror comedies than horror dramas in the 2010s. October accounted for 20.3% of Comedy-tagged releases (408 movies), compared with 16.0% of Drama-tagged releases (252 movies). Both show an October peak, but the difference of 4.3 percentage points suggests a stronger October concentration for Comedy in this period.</p>
+    <div class="pair">
+      <figure><a href="images/2010s_comedy.webp"><img src="images/2010s_comedy.webp" alt="2010s Comedy filter: October at 20.3 percent and 408 releases."></a><figcaption>Figure 6. Horror movies tagged Comedy in the 2010s, with January 1 excluded.</figcaption></figure>
+      <figure><a href="images/2010s_drama.webp"><img src="images/2010s_drama.webp" alt="2010s Drama filter: October at 16.0 percent and 252 releases."></a><figcaption>Figure 7. Horror movies tagged Drama in the 2010s, with January 1 excluded.</figcaption></figure>
+    </div>
+
+    <h3>4. Data quality can change the conclusion</h3>
+    <p>The January 1 checkbox produced one of the most interesting results. When these dates were included, January became the leading month with 17.2% of releases (5,582 movies). October's count remained 4,770, but its share decreased from 16.7% to 14.7% because the total number of included records increased. This demonstrates how a data-cleaning decision can affect the apparent seasonal pattern.</p>
+    <div class="pair">
+      <figure><a href="images/horror_clock_jan_first.webp"><img src="images/horror_clock_jan_first.webp" alt="All decades and genres with January 1 included: October selected at 14.7 percent and 4,770 releases."></a><figcaption>Figure 8. October's reduced share after including January 1.</figcaption></figure>
+      <figure><a href="images/horror_clock_jan_peak.webp"><img src="images/horror_clock_jan_peak.webp" alt="All decades and genres with January 1 included: January at 17.2 percent and 5,582 releases."></a><figcaption>Figure 9. January becomes the leading month when January 1 is included.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <p>The dataset contains 3,836 released records dated January 1. Some may represent placeholder dates rather than actual release days, but this cannot be confirmed for individual movies. Excluding them may also remove valid releases. Dataset coverage varies by year, and the final period only covers 2020–2022. Genre tags can overlap, so the genre selections are not mutually exclusive. The chart analyzes the Kaggle horror movie collection, which includes some records without an explicit Horror tag. The results describe patterns in the dataset rather than all horror movies ever released.</p>
+  </section>
+
+  <section>
+    <h2>Video demonstration</h2>
+    <iframe class="video" src="https://www.youtube.com/embed/OuBBhkWF3Oc" title="Horror Clock narrated demonstration" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  </section>
+
+  <section>
+    <h2>References</h2>
+    <p>Evan Gower. <a href="https://www.kaggle.com/datasets/evangower/horror-movies">Horror Movies</a>. Kaggle. Dataset used for this project.</p>
+    <p>The dataset was obtained from Evan Gower's <a href="https://www.kaggle.com/datasets/evangower/horror-movies">Horror Movies dataset on Kaggle</a>, where it is listed under the CC0 (Public Domain) license. The original movie data was collected by Tanya Shapiro using <a href="https://developer.themoviedb.org/docs/faq">The Movie Database (TMDB) API</a>.</p>
+    <p>Scott Murray. <em>Interactive Data Visualization for the Web</em>. O'Reilly Media, 2013. Chapters 1, 5–10.</p>
+    <a href="index.html">Back to Horror Clock</a>
+  </section>
+</main>
+</body>
+</html>
